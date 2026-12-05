@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Water Supply Management</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: linear-gradient(to right, #0f2027, #2c5364);
+    color: white;
+}
+
+.header {
+    text-align: center;
+    padding: 20px;
+    background: rgba(0,0,0,0.7);
+}
+
+.dashboard {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 40px;
+}
+
+.card {
+    width: 200px;
+    margin: 15px;
+    padding: 25px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    text-align: center;
+    cursor: pointer;
+}
+
+.card:hover { background: rgba(255,255,255,0.3); }
+
+.page { display:none; padding:20px; }
+
+input, select {
+    width: 100%;
+    padding: 8px;
+    margin: 8px 0;
+    border-radius: 5px;
+    border: none;
+}
+
+button {
+    padding: 8px;
+    margin: 5px;
+    border: none;
+    cursor: pointer;
+}
+
+.save { background: #00bcd4; color: white; }
+.edit { background: orange; }
+.back { background: gray; color: white; }
+
+table {
+    width: 100%;
+    margin-top: 10px;
+    border-collapse: collapse;
+    background: rgba(255,255,255,0.1);
+}
+
+th, td {
+    border: 1px solid white;
+    padding: 10px;
+    text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h2>Water Supply Management System</h2>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="page" style="display:block;">
+    <div class="dashboard">
+        <div class="card" onclick="openPage('customer')">Customer</div>
+        <div class="card" onclick="openPage('usage')">Water Usage</div>
+        <div class="card" onclick="openPage('billing')">Billing</div>
+        <div class="card" onclick="openPage('payment')">Payment</div>
+    </div>
+</div>
+
+<!-- CUSTOMER -->
+<div id="customer" class="page">
+<h3>Customer Details</h3>
+<input id="cid" placeholder="Customer ID">
+<input id="cname" placeholder="Name">
+<input id="cphone" placeholder="Phone">
+<select id="ctype"><option>Domestic</option><option>Commercial</option></select>
+<select id="zone"><option>Zone A</option><option>Zone B</option><option>Zone C</option><option>Zone D</option></select>
+
+<button class="save" onclick="saveCustomer()">Save</button>
+<button class="back" onclick="goBack()">Back</button>
+
+<table id="custTable">
+<tr><th>ID</th><th>Name</th><th>Phone</th><th>Type</th><th>Zone</th><th>Edit</th></tr>
+</table>
+</div>
+
+<!-- USAGE -->
+<div id="usage" class="page">
+<h3>Water Usage</h3>
+<input id="uid" placeholder="Customer ID">
+<input id="prev" type="number" placeholder="Previous">
+<input id="curr" type="number" placeholder="Current">
+<input id="date" type="date">
+
+<button class="save" onclick="saveUsage()">Save</button>
+<button class="back" onclick="goBack()">Back</button>
+
+<table id="usageTable">
+<tr><th>ID</th><th>Prev</th><th>Curr</th><th>Date</th><th>Edit</th></tr>
+</table>
+</div>
+
+<!-- BILLING -->
+<div id="billing" class="page">
+<h3>Billing</h3>
+<input id="units" type="number" placeholder="Units">
+<input id="rate" type="number" placeholder="Rate">
+<input id="total" type="number" placeholder="Total">
+<input id="due" type="date">
+<select id="status"><option>Paid</option><option>Unpaid</option></select>
+
+<button class="save" onclick="saveBilling()">Save</button>
+<button class="back" onclick="goBack()">Back</button>
+
+<table id="billingTable">
+<tr><th>Units</th><th>Rate</th><th>Total</th><th>Due</th><th>Status</th><th>Edit</th></tr>
+</table>
+</div>
+
+<!-- PAYMENT -->
+<div id="payment" class="page">
+<h3>Payment</h3>
+<input id="billid" placeholder="Bill ID">
+<input id="pdate" type="date">
+<select id="method"><option>Cash</option><option>UPI</option><option>Card</option></select>
+<input id="amount" type="number" placeholder="Amount">
+
+<button class="save" onclick="savePayment()">Save</button>
+<button class="back" onclick="goBack()">Back</button>
+
+<table id="paymentTable">
+<tr><th>ID</th><th>Date</th><th>Method</th><th>Amount</th><th>Edit</th></tr>
+</table>
+</div>
+
+<script>
+let editIndex = -1;
+
+/* NAV */
+function openPage(p){
+document.querySelectorAll('.page').forEach(e=>e.style.display='none');
+document.getElementById(p).style.display='block';
+}
+function goBack(){ openPage('dashboard'); }
+
+/* STORAGE */
+function get(k){return JSON.parse(localStorage.getItem(k)||"[]");}
+function set(k,d){localStorage.setItem(k,JSON.stringify(d));}
+
+/* CUSTOMER */
+function saveCustomer(){
+let d=get("cust");
+if(editIndex==-1){
+d.push({id:cid.value,name:cname.value,phone:cphone.value,type:ctype.value,zone:zone.value});
+}else{
+d[editIndex]={id:cid.value,name:cname.value,phone:cphone.value,type:ctype.value,zone:zone.value};
+editIndex=-1;
+}
+set("cust",d); loadCustomer();
+}
+function editCustomer(i){
+let d=get("cust")[i];
+cid.value=d.id;cname.value=d.name;cphone.value=d.phone;ctype.value=d.type;zone.value=d.zone;
+editIndex=i;
+}
+function loadCustomer(){
+custTable.innerHTML="<tr><th>ID</th><th>Name</th><th>Phone</th><th>Type</th><th>Zone</th><th>Edit</th></tr>";
+get("cust").forEach((d,i)=>{
+custTable.innerHTML+=`<tr>
+<td>${d.id}</td><td>${d.name}</td><td>${d.phone}</td><td>${d.type}</td><td>${d.zone}</td>
+<td><button class="edit" onclick="editCustomer(${i})">Edit</button></td></tr>`;
+});
+}
+
+/* USAGE */
+function saveUsage(){
+let d=get("use");
+if(editIndex==-1){
+d.push({id:uid.value,prev:prev.value,curr:curr.value,date:date.value});
+}else{
+d[editIndex]={id:uid.value,prev:prev.value,curr:curr.value,date:date.value};
+editIndex=-1;
+}
+set("use",d); loadUsage();
+}
+function editUsage(i){
+let d=get("use")[i];
+uid.value=d.id;prev.value=d.prev;curr.value=d.curr;date.value=d.date;
+editIndex=i;
+}
+function loadUsage(){
+usageTable.innerHTML="<tr><th>ID</th><th>Prev</th><th>Curr</th><th>Date</th><th>Edit</th></tr>";
+get("use").forEach((d,i)=>{
+usageTable.innerHTML+=`<tr>
+<td>${d.id}</td><td>${d.prev}</td><td>${d.curr}</td><td>${d.date}</td>
+<td><button class="edit" onclick="editUsage(${i})">Edit</button></td></tr>`;
+});
+}
+
+/* BILLING */
+function saveBilling(){
+let d=get("bill");
+if(editIndex==-1){
+d.push({units:units.value,rate:rate.value,total:total.value,due:due.value,status:status.value});
+}else{
+d[editIndex]={units:units.value,rate:rate.value,total:total.value,due:due.value,status:status.value};
+editIndex=-1;
+}
+set("bill",d); loadBilling();
+}
+function editBilling(i){
+let d=get("bill")[i];
+units.value=d.units;rate.value=d.rate;total.value=d.total;due.value=d.due;status.value=d.status;
+editIndex=i;
+}
+function loadBilling(){
+billingTable.innerHTML="<tr><th>Units</th><th>Rate</th><th>Total</th><th>Due</th><th>Status</th><th>Edit</th></tr>";
+get("bill").forEach((d,i)=>{
+billingTable.innerHTML+=`<tr>
+<td>${d.units}</td><td>${d.rate}</td><td>${d.total}</td><td>${d.due}</td><td>${d.status}</td>
+<td><button class="edit" onclick="editBilling(${i})">Edit</button></td></tr>`;
+});
+}
+
+/* PAYMENT */
+function savePayment(){
+let d=get("pay");
+if(editIndex==-1){
+d.push({id:billid.value,date:pdate.value,method:method.value,amount:amount.value});
+}else{
+d[editIndex]={id:billid.value,date:pdate.value,method:method.value,amount:amount.value};
+editIndex=-1;
+}
+set("pay",d); loadPayment();
+}
+function editPayment(i){
+let d=get("pay")[i];
+billid.value=d.id;pdate.value=d.date;method.value=d.method;amount.value=d.amount;
+editIndex=i;
+}
+function loadPayment(){
+paymentTable.innerHTML="<tr><th>ID</th><th>Date</th><th>Method</th><th>Amount</th><th>Edit</th></tr>";
+get("pay").forEach((d,i)=>{
+paymentTable.innerHTML+=`<tr>
+<td>${d.id}</td><td>${d.date}</td><td>${d.method}</td><td>${d.amount}</td>
+<td><button class="edit" onclick="editPayment(${i})">Edit</button></td></tr>`;
+});
+}
+
+/* LOAD */
+window.onload=function(){
+loadCustomer();loadUsage();loadBilling();loadPayment();
+}
+</script>
+
+</body>
+</html>

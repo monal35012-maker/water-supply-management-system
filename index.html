@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Water Supply Management</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    height: 100vh;
+    background: linear-gradient(135deg, #00b4db, #0083b0);
+}
+
+/* Center */
+.center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+}
+
+/* Card */
+.card {
+    background: rgba(255,255,255,0.15);
+    padding: 40px;
+    border-radius: 15px;
+    width: 320px;
+    text-align: center;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    color: white;
+}
+
+/* Inputs */
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 8px;
+    border: none;
+}
+
+/* Button */
+button {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: none;
+    background: white;
+    color: #0083b0;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #dff6ff;
+}
+
+#error {
+    color: #ffdddd;
+    margin-top: 10px;
+}
+</style>
+
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div class="center" id="loginPage">
+    <div class="card">
+        <h2>💧 Water Supply Management</h2>
+        <p>Login to continue</p>
+
+        <input type="text" id="username" placeholder="Username">
+        <input type="password" id="password" placeholder="Password">
+
+        <button onclick="login()">Login</button>
+        <p id="error"></p>
+    </div>
+</div>
+
+<script>
+function login() {
+    let user = document.getElementById("username").value;
+    let pass = document.getElementById("password").value;
+
+    if(user === "admin" && pass === "1234") {
+        // 👉 NEXT PAGE (dashboard.html)
+        window.location.href = "dashbroad.html";
+    } else {
+        document.getElementById("error").innerText = "Invalid Username or Password";
+    }
+}
+</script>
+
+</body>
+</html>
